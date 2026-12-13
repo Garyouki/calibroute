@@ -1,0 +1,116 @@
+{
+  "chicago": {
+    "seeds": 5,
+    "totals": {
+      "post_n": 600000,
+      "F-CR_accepted_1000": 4953,
+      "F-CR_correct_1000": 18,
+      "F-CRg_accepted_1000": 0,
+      "F-CRg_correct_1000": 0,
+      "F-MP_accepted_1000": 5000,
+      "F-MP_correct_1000": 18,
+      "hold_batches": 457,
+      "hold_flagged": 0,
+      "hold_accepted": 113871,
+      "hold_errors": 5587,
+      "hold_within_limit": 457,
+      "hold_over_limit": 0,
+      "hold_no_accepted": 0,
+      "hold_unresolved": 0,
+      "hold_over_at_5pct": 0,
+      "hold_over_at_10pct": 0,
+      "hold_over_at_15pct": 0,
+      "hold_over_at_20pct": 0,
+      "post_batches": 2400,
+      "post_flagged": 2400,
+      "post_accepted": 0,
+      "post_errors": 0,
+      "post_within_limit": 0,
+      "post_over_limit": 0,
+      "post_no_accepted": 2400,
+      "post_unresolved": 0,
+      "post_over_at_5pct": 0,
+      "post_over_at_10pct": 0,
+      "post_over_at_15pct": 0,
+      "post_over_at_20pct": 0
+    },
+    "first_1000": {
+      "F-CR": {
+        "coverage": 0.9906,
+        "precision": 0.0036341611144760752
+      },
+      "F-CRg": {
+        "coverage": 0.0,
+        "precision": null
+      },
+      "F-MP": {
+        "coverage": 1.0,
+        "precision": 0.0036
+      }
+    },
+    "refit_first_1000": {
+      "from": 0,
+      "until": 1000,
+      "lookups": 1000,
+      "answered": 353,
+      "correct": 332
+    }
+  },
+  "osha": {
+    "seeds": 5,
+    "totals": {
+      "post_n": 89190,
+      "F-CR_accepted_1000": 4728,
+      "F-CR_correct_1000": 303,
+      "F-CRg_accepted_1000": 4728,
+      "F-CRg_correct_1000": 303,
+      "F-MP_accepted_1000": 4704,
+      "F-MP_correct_1000": 302,
+      "hold_batches": 445,
+      "hold_flagged": 2,
+      "hold_accepted": 101199,
+      "hold_errors": 9685,
+      "hold_within_limit": 272,
+      "hold_over_limit": 171,
+      "hold_no_accepted": 2,
+      "hold_unresolved": 0,
+      "hold_over_at_5pct": 0,
+      "hold_over_at_10pct": 0,
+      "hold_over_at_15pct": 0,
+      "hold_over_at_20pct": 0,
+      "post_batches": 360,
+      "post_flagged": 0,
+      "post_accepted": 83124,
+      "post_errors": 75973,
+      "post_within_limit": 0,
+      "post_over_limit": 360,
+      "post_no_accepted": 0,
+      "post_unresolved": 0,
+      "post_over_at_5pct": 0,
+      "post_over_at_10pct": 56,
+      "post_over_at_15pct": 360,
+      "post_over_at_20pct": 360
+    },
+    "first_1000": {
+      "F-CR": {
+        "coverage": 0.9456,
+        "precision": 0.06408629441624365
+      },
+      "F-CRg": {
+        "coverage": 0.9456,
+        "precision": 0.06408629441624365
+      },
+      "F-MP": {
+        "coverage": 0.9408,
+        "precision": 0.06420068027210885
+      }
+    },
+    "refit_first_1000": {
+      "from": 0,
+      "until": 1000,
+      "lookups": 1000,
+      "answered": 0,
+      "correct": 0
+    }
+  }
+}

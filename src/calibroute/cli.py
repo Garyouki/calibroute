@@ -16,8 +16,16 @@ from .adapters.shiftguard import read_shiftguard_records, write_shiftguard_csv
 from .comparison import compare_policies, render_comparison
 from .costs import ActionCosts
 from .demo import run_demo
-from .io import read_policy, read_records, write_decisions, write_json
+from .io import (
+    read_labels,
+    read_monitor_csv,
+    read_policy,
+    read_records,
+    write_decisions,
+    write_json,
+)
 from .metrics import audit_records
+from .monitor import monitor_outcomes
 from .policy import InfeasiblePolicyError, fit_policy, route_batch
 from .report import render_markdown
 from .validation import validate_policy
@@ -99,6 +107,11 @@ def build_parser() -> argparse.ArgumentParser:
     route.add_argument("--policy", required=True)
     route.add_argument("--output", required=True, help="Output decisions CSV.")
     route.add_argument("--summary", help="Optional routing summary JSON.")
+    route.add_argument(
+        "--require-id",
+        action="store_true",
+        help="Require unique prediction IDs for joining decisions to delayed labels.",
+    )
 
     convert = subparsers.add_parser(
         "convert-financial-ner", help="Convert Financial NER sentence outputs."
@@ -147,6 +160,18 @@ def build_parser() -> argparse.ArgumentParser:
     compare.add_argument("--domain", help="Evaluate only this domain as one batch.")
     compare.add_argument("--output", required=True, help="Comparison .json or .md report.")
     _add_cost_arguments(compare)
+    for command in (fit, validate, compare, route):
+        command.add_argument(
+            "--label-version",
+            help="Label definition for this dataset. Must match the version used at fit time.",
+        )
+    monitor = subparsers.add_parser("monitor", help="Check accepted errors as labels arrive.")
+    monitor.add_argument("--decisions", required=True, help="Decisions CSV from route.")
+    monitor.add_argument("--labels", required=True, help="CSV with id,correct. Omit pending IDs.")
+    monitor.add_argument(
+        "--max-risk", type=float, required=True, help="Error limit for this batch."
+    )
+    monitor.add_argument("--output", required=True, help="Batch report JSON.")
     return parser
 
 
@@ -156,6 +181,15 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "demo":
             return run_demo()
+        elif args.command == "monitor":
+            report = monitor_outcomes(
+                read_monitor_csv(args.decisions, "action"),
+                read_labels(args.labels),
+                max_risk=args.max_risk,
+            )
+            write_json(args.output, report)
+            print(json.dumps(report, indent=2))
+            return 0 if report["verdict"] == "within_limit" else 1
         elif args.command == "compare":
             rows = read_records(args.input)
             if args.domain is not None:
@@ -164,6 +198,7 @@ def main(argv: list[str] | None = None) -> int:
                 rows,
                 read_policy(args.policy),
                 fixed_threshold=args.fixed_threshold,
+                label_version=args.label_version,
                 costs=_costs_from_args(args),
             )
             output = Path(args.output)
@@ -178,6 +213,7 @@ def main(argv: list[str] | None = None) -> int:
                 read_policy(args.policy),
                 max_risk=args.max_risk,
                 confidence_level=args.confidence_level,
+                label_version=args.label_version,
             )
             write_json(args.output, report)
             print(json.dumps(report, indent=2))
@@ -206,6 +242,7 @@ def main(argv: list[str] | None = None) -> int:
                 read_records(args.input),
                 max_risk=args.max_risk,
                 min_coverage=args.min_coverage,
+                label_version=args.label_version,
                 review_margin=args.review_margin,
                 costs=costs,
                 on_infeasible="all_human" if args.on_infeasible == "all-human" else "raise",
@@ -245,7 +282,12 @@ def main(argv: list[str] | None = None) -> int:
             )
             print("next: freeze this policy and run `calibroute validate` on an untouched holdout.")
         elif args.command == "route":
-            decisions, summary = route_batch(read_records(args.input), read_policy(args.policy))
+            rows = read_records(args.input, require_id=args.require_id)
+            if args.require_id and len({r.record_id.strip() for r in rows}) != len(rows):
+                raise ValueError("duplicate prediction ID in routing input")
+            decisions, summary = route_batch(
+                rows, read_policy(args.policy), label_version=args.label_version
+            )
             write_decisions(args.output, decisions)
             if args.summary:
                 write_json(args.summary, summary)

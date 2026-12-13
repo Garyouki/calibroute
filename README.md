@@ -28,9 +28,15 @@ example's 10% accepted-error target by sending more items to review or fallback.
 | CalibRoute | 289 | 3 / 289 (1.04%) | 102 | 109 |
 
 The demo then changes outcomes while keeping the scores identical. Errors rise
-to 97 of 289 accepted predictions without triggering a score alert. Sample
-accepted predictions for fresh labels even when scores look stable. These
-synthetic results illustrate a trade-off and do not predict performance on your data.
+to 97 of 289 accepted predictions without triggering a score alert. When
+labels arrive, `calibroute monitor` reports `over_limit` for this batch.
+These synthetic results do not predict performance on your data.
+
+**What if the definition of a correct answer changes?** Bind a policy to a
+codebook with `--label-version` to stop routing on a declared mismatch.
+If a change goes unannounced, collect labels on accepted predictions.
+[Check a logged batch with partial feedback](https://github.com/Garyouki/calibroute/blob/main/docs/monitoring.md)
+or [see the Chicago and OSHA replay](https://github.com/Garyouki/calibroute/tree/main/examples/revision_replay).
 
 [Try the 0.6.0 browser demo](https://huggingface.co/spaces/youkijiudai/calibroute-demo)
 for Financial NER, ShiftGuard or a CSV processed locally with Pyodide.
@@ -72,8 +78,8 @@ The distribution name is `calibroute-ai`; the Python import and command are
 
 ## Fit, validate and route
 
-For a complete example, run these commands from the v0.7.0 repository root
-with CalibRoute 0.7.0 installed. The first command generates all input files
+For a complete example, run these commands from the v0.8.0 repository root
+with CalibRoute 0.8.0 installed. The first command generates all input files
 locally, including the holdout. The Bash subshell stops the sequence if a step fails.
 
 ```bash
@@ -204,6 +210,10 @@ deployment distribution. See [design principles](https://github.com/Garyouki/cal
 
 ## Version compatibility
 
+Release **0.8.0** adds `monitor`, `route --require-id` and optional
+`--label-version` checks. Use 0.8.0 or later throughout a versioned workflow.
+Older clients ignore label versions. Unversioned policies retain their format.
+
 Release **0.7.0** adds `calibroute demo` and `validate --require-pass`.
 
 Release **0.6.0** adds declared action costs (`ActionCosts`, `--cost-*` flags)
@@ -230,9 +240,9 @@ the PyPI package. Upgrade with `python -m pip install --upgrade calibroute-ai`.
 | Financial NER sentence case study | Compatible; obtain script/data from GitHub | Compatible; obtain script/data from GitHub |
 | ShiftGuard case study | Not compatible | Compatible; obtain script/data from GitHub |
 
-For reproducible installation, use `python -m pip install calibroute-ai==0.7.0`.
+For reproducible installation, use `python -m pip install calibroute-ai==0.8.0`.
 Example scripts and data are available in the repository; installing the wheel
-does not install the example folders. Check out tag `v0.7.0` for examples matching
+does not install the example folders. Check out tag `v0.8.0` for examples matching
 this release; GitHub `main` may receive further development changes.
 
 To check the active environment, run `python -m calibroute.cli --help` and

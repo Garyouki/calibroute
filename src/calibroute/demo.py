@@ -5,7 +5,8 @@ from dataclasses import replace
 
 from .comparison import compare_policies
 from .models import PredictionRecord
-from .policy import fit_policy
+from .monitor import monitor_outcomes
+from .policy import fit_policy, route_batch
 from .validation import validate_policy
 
 
@@ -54,10 +55,15 @@ def run_demo() -> int:
     print()
     print("Stress test | same scores, more wrong answers")
     changed = [replace(r, correct=False) if i % 3 == 0 else r for i, r in enumerate(holdout)]
-    stress = compare_policies(changed, policy, fixed_threshold=0.90)
-    after = stress["overall"]["calibroute"]
-    print(f"Score check: {stress['shift']['shift_status']}")
-    print(f"Errors among accepted predictions: {after['accepted_errors']}/{after['accepted']}.")
+    decisions, shift = route_batch(holdout, policy)
+    after = monitor_outcomes(
+        ((d.record_id, d.action) for d in decisions),
+        ((r.record_id, r.correct) for r in changed),
+        max_risk=0.10,
+    )
+    print(f"Score check: {shift['shift_status']}")
+    print(f"Errors among accepted predictions: {after['observed_errors']}/{after['accepted']}.")
+    print(f"Batch verdict after labels arrive: {after['verdict']}")
     print("A score monitor cannot see this change. Sample accepted predictions for fresh labels.")
     print()
     print("Next: prepare separate dev.csv and holdout.csv files with id,confidence,correct.")

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.0 - 2026-12-12
+
+- Bind an optional label definition to a policy with `--label-version`.
+  Matching is required at validation, comparison and routing time.
+- Join delayed correctness labels to logged actions with `calibroute monitor`.
+  Report the range of possible accepted error rates in this batch.
+- Add `route --require-id` to check that decisions have unique source IDs.
+- For the maximum coverage objective, visit the highest coverage first
+  and stop at the first feasible threshold. Cost optimization still checks
+  every candidate.
+- Keep the 0.7.0 shift detector and the default unversioned policy format.
+
 ## 0.7.0 - 2026-12-12
 
 - Add `calibroute demo` for an offline comparison on synthetic document

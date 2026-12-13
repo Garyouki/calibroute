@@ -1,0 +1,159 @@
+{
+  "world": "osha",
+  "seed": 0,
+  "package": "0.8.0",
+  "threshold": 0.38744842318909106,
+  "fit_seconds": 111.95834004199992,
+  "hold": {
+    "total": 22062,
+    "accepted": 19879,
+    "errors": 1872,
+    "flagged": 2,
+    "batches": 89,
+    "verdicts": {
+      "over_limit": 31,
+      "within_limit": 56,
+      "no_accepted": 2
+    },
+    "prefix_verdicts": {
+      "5": {
+        "unresolved": 87,
+        "no_accepted": 2
+      },
+      "10": {
+        "unresolved": 87,
+        "no_accepted": 2
+      },
+      "15": {
+        "unresolved": 87,
+        "no_accepted": 2
+      },
+      "20": {
+        "unresolved": 87,
+        "no_accepted": 2
+      }
+    },
+    "first": {
+      "accepted": 218,
+      "errors": 29,
+      "score_status": "within_reference_range",
+      "verdict": "over_limit",
+      "feedback": {
+        "5": {
+          "n": 11,
+          "verdict": "unresolved"
+        },
+        "10": {
+          "n": 22,
+          "verdict": "unresolved"
+        },
+        "15": {
+          "n": 33,
+          "verdict": "unresolved"
+        },
+        "20": {
+          "n": 44,
+          "verdict": "unresolved"
+        }
+      },
+      "first_conclusive_breach": 184
+    },
+    "buckets": {
+      "0": {
+        "n": 1000,
+        "accepted": 653,
+        "correct": 581,
+        "flags": 1
+      },
+      "1000": {
+        "n": 4000,
+        "accepted": 3638,
+        "correct": 3256,
+        "flags": 0
+      },
+      "5000": {
+        "n": 15000,
+        "accepted": 13656,
+        "correct": 12401,
+        "flags": 1
+      },
+      "20000": {
+        "n": 2062,
+        "accepted": 1932,
+        "correct": 1769,
+        "flags": 0
+      }
+    }
+  },
+  "version_mismatch_stopped": true,
+  "post": {
+    "total": 17838,
+    "accepted": 16624,
+    "errors": 15189,
+    "flagged": 0,
+    "batches": 72,
+    "verdicts": {
+      "over_limit": 72
+    },
+    "prefix_verdicts": {
+      "5": {
+        "unresolved": 72
+      },
+      "10": {
+        "unresolved": 59,
+        "over_limit": 13
+      },
+      "15": {
+        "over_limit": 72
+      },
+      "20": {
+        "over_limit": 72
+      }
+    },
+    "first": {
+      "accepted": 234,
+      "errors": 207,
+      "score_status": "within_reference_range",
+      "verdict": "over_limit",
+      "feedback": {
+        "5": {
+          "n": 12,
+          "verdict": "unresolved"
+        },
+        "10": {
+          "n": 24,
+          "verdict": "unresolved"
+        },
+        "15": {
+          "n": 36,
+          "verdict": "over_limit"
+        },
+        "20": {
+          "n": 47,
+          "verdict": "over_limit"
+        }
+      },
+      "first_conclusive_breach": 31
+    },
+    "buckets": {
+      "0": {
+        "n": 1000,
+        "accepted": 941,
+        "correct": 60,
+        "flags": 0
+      },
+      "1000": {
+        "n": 4000,
+        "accepted": 3728,
+        "correct": 321,
+        "flags": 0
+      },
+      "5000": {
+        "n": 12838,
+        "accepted": 11955,
+        "correct": 1054,
+        "flags": 0
+      }
+    }
+  }
+}

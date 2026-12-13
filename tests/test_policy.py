@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 from calibroute.models import Action, PredictionRecord
 from calibroute.policy import GatePolicy, fit_policy, route_batch
@@ -25,6 +26,24 @@ class PolicyTests(unittest.TestCase):
         )
         self.assertEqual(policy.accept_threshold, 0.90)
         self.assertEqual(policy.validation_coverage, 0.5)
+
+    def test_one_bound_when_all_records_qualify(self):
+        rows = [PredictionRecord(str(i), i / 100, True) for i in range(100)]
+        with patch("calibroute.policy.clopper_pearson_upper", return_value=0.03) as bound:
+            policy = fit_policy(rows, max_risk=0.1)
+        self.assertEqual(policy.accept_threshold, 0)
+        bound.assert_called_once_with(0, 100, 0.95)
+
+    def test_nonmonotone_risk_and_bottom_tie(self):
+        rows = [
+            PredictionRecord(str(i), score, correct)
+            for i, (score, correct) in enumerate(
+                [(0.9, True), (0.8, False), (0.7, True), (0.6, False), (0.6, False)]
+            )
+        ]
+        policy = fit_policy(rows, max_risk=0.34, risk_method="empirical")
+        self.assertEqual(policy.accept_threshold, 0.7)
+        self.assertEqual(policy.validation_coverage, 0.6)
 
     def test_fit_rejects_impossible_constraint(self):
         with self.assertRaises(ValueError):

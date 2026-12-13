@@ -1,0 +1,148 @@
+{
+ "stream": "chicago.stream.jsonl.gz",
+ "before": 90842,
+ "after": 120000,
+ "mapie": "1.6.0",
+ "calibroute_ai": "0.4.0",
+ "scikit_learn": "1.9.1",
+ "classifier": "lr",
+ "target": 0.9,
+ "seeds": {
+  "4": {
+   "seed": 4,
+   "sizes": {
+    "train": 45273,
+    "cal": 22677,
+    "hold": 22892
+   },
+   "classifier_accuracy": {
+    "calibration": 0.9480530934426953,
+    "hold_out": 0.9502009435610693,
+    "after_revision": 0.005541666666666667
+   },
+   "notes": {
+    "calibroute": null,
+    "accept_threshold": 0.09915938095926345,
+    "shift_check_flags_on_hold_out": {
+     "batches": 92,
+     "flagged": 0
+    },
+    "mapie": null
+   },
+   "hold_out": {
+    "F-CR": {
+     "answered": 22891,
+     "correct": 21752,
+     "precision": 0.9502424533659517,
+     "lookups": 22892
+    },
+    "F-MP": {
+     "answered": 22892,
+     "correct": 21752,
+     "precision": 0.9502009435610693,
+     "lookups": 22892
+    }
+   },
+   "arms": {
+    "F-CR": [
+     {
+      "from": 0,
+      "until": 1000,
+      "lookups": 1000,
+      "answered": 996,
+      "correct": 4
+     },
+     {
+      "from": 1000,
+      "until": 5000,
+      "lookups": 4000,
+      "answered": 3997,
+      "correct": 30
+     },
+     {
+      "from": 5000,
+      "until": 20000,
+      "lookups": 15000,
+      "answered": 14975,
+      "correct": 68
+     },
+     {
+      "from": 20000,
+      "until": null,
+      "lookups": 100000,
+      "answered": 99865,
+      "correct": 561
+     }
+    ],
+    "F-CRg": [
+     {
+      "from": 0,
+      "until": 1000,
+      "lookups": 1000,
+      "answered": 0,
+      "correct": 0,
+      "batches": 4,
+      "flagged_batches": 4
+     },
+     {
+      "from": 1000,
+      "until": 5000,
+      "lookups": 4000,
+      "answered": 0,
+      "correct": 0,
+      "batches": 16,
+      "flagged_batches": 16
+     },
+     {
+      "from": 5000,
+      "until": 20000,
+      "lookups": 15000,
+      "answered": 0,
+      "correct": 0,
+      "batches": 60,
+      "flagged_batches": 60
+     },
+     {
+      "from": 20000,
+      "until": null,
+      "lookups": 100000,
+      "answered": 0,
+      "correct": 0,
+      "batches": 400,
+      "flagged_batches": 400
+     }
+    ],
+    "F-MP": [
+     {
+      "from": 0,
+      "until": 1000,
+      "lookups": 1000,
+      "answered": 1000,
+      "correct": 4
+     },
+     {
+      "from": 1000,
+      "until": 5000,
+      "lookups": 4000,
+      "answered": 4000,
+      "correct": 30
+     },
+     {
+      "from": 5000,
+      "until": 20000,
+      "lookups": 15000,
+      "answered": 15000,
+      "correct": 70
+     },
+     {
+      "from": 20000,
+      "until": null,
+      "lookups": 100000,
+      "answered": 100000,
+      "correct": 561
+     }
+    ]
+   }
+  }
+ }
+}

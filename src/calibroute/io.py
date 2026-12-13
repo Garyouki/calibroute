@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 
 from .models import Decision, PredictionRecord
@@ -31,7 +31,7 @@ def _record_from_mapping(
         record_id = row.get("record_id")
     if record_id is None or not str(record_id).strip():
         if require_id:
-            raise ValueError("holdout records require an explicit prediction ID (id or record_id)")
+            raise ValueError("records require an explicit prediction ID (id or record_id)")
         record_id = row_number
     if "confidence" not in row:
         raise ValueError("input requires a 'confidence' column")
@@ -83,6 +83,27 @@ def read_records(path: str | Path, *, require_id: bool = False) -> list[Predicti
 
 def write_json(path: str | Path, payload: object) -> None:
     Path(path).write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def read_monitor_csv(path: str | Path, field: str) -> Iterator[tuple[str, str]]:
+    """Read a route log or a delayed label file, preserving IDs as text."""
+    with Path(path).open(newline="", encoding="utf-8-sig") as handle:
+        reader = csv.DictReader(handle)
+        columns = reader.fieldnames or []
+        if columns.count("id") != 1 or columns.count(field) != 1:
+            raise ValueError(f"expected one id and one {field} column")
+        for row in reader:
+            if None in row or not row["id"] or not row[field]:
+                raise ValueError(f"invalid {field} row on line {reader.line_num}")
+            yield row["id"], row[field]
+
+
+def read_labels(path: str | Path) -> Iterator[tuple[str, bool]]:
+    for key, raw in read_monitor_csv(path, "correct"):
+        label = _parse_correct(raw)
+        if label is None:
+            raise ValueError("omit records with pending labels")
+        yield key, label
 
 
 def write_decisions(path: str | Path, decisions: Iterable[Decision]) -> None:

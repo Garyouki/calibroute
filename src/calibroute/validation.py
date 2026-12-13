@@ -14,6 +14,7 @@ def validate_policy(
     *,
     max_risk: float | None = None,
     confidence_level: float | None = None,
+    label_version: str | None = None,
 ) -> dict[str, object]:
     """Assess a fixed threshold. Caller must supply independent, IID holdout data.
 
@@ -26,6 +27,7 @@ def validate_policy(
     ``inconclusive`` (the bound is too wide to tell), which a single
     pass/fail flag conflates.
     """
+    policy.check_label_version(label_version)
     rows = list(records)
     if not rows or any(row.correct is None for row in rows):
         raise ValueError("non-empty labeled holdout records are required")
@@ -73,6 +75,8 @@ def validate_policy(
         "scope": "fixed_threshold_before_shift_gate",
         "assumption": "independent IID holdout; policy frozen before observing labels",
     }
+    if label_version is not None:
+        report["label_version"] = label_version
     if policy.costs is not None:
         costs = ActionCosts.from_dict(policy.costs)
         actions = [_threshold_action(row, policy) for row in rows]

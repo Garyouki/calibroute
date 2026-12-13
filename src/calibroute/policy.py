@@ -40,8 +40,17 @@ class GatePolicy:
     accept_disabled: bool = False
     infeasibility: dict[str, object] | None = None
     schema_version: str = "1.3"
+    label_version: str | None = None
 
     def __post_init__(self) -> None:
+        if self.schema_version == "1.4" and self.label_version is None:
+            raise ValueError("schema 1.4 requires label_version. Reload the original policy.")
+        if self.label_version is not None and (
+            not isinstance(self.label_version, str)
+            or not self.label_version
+            or self.label_version != self.label_version.strip()
+        ):
+            raise ValueError("label_version must be a nonempty string without outer whitespace")
         if not 0 <= self.review_threshold <= self.accept_threshold <= 1:
             raise ValueError("thresholds must satisfy 0 <= review <= accept <= 1")
         if not 0 <= self.max_validation_risk <= 1:
@@ -86,8 +95,19 @@ class GatePolicy:
             if value is not None and not 0 <= value <= 1:
                 raise ValueError(f"{name} must be between 0 and 1")
 
+    def check_label_version(self, current: str | None) -> None:
+        """Require an explicit match whenever either side declares a label definition."""
+        if current != self.label_version:
+            raise ValueError(
+                f"label version mismatch (policy={self.label_version!r}, batch={current!r}). "
+                "Check the batch version. If definitions changed, refit and revalidate."
+            )
+
     def as_dict(self) -> dict[str, object]:
-        return asdict(self)
+        data = asdict(self)
+        if self.label_version is None:
+            del data["label_version"]
+        return data
 
     @classmethod
     def from_dict(cls, payload: dict[str, object]) -> GatePolicy:
@@ -133,6 +153,7 @@ class GatePolicy:
             accept_disabled=bool(payload.get("accept_disabled", False)),
             infeasibility=payload.get("infeasibility"),
             schema_version=str(payload.get("schema_version", "1.0")),
+            label_version=payload.get("label_version"),
         )
 
 
@@ -174,6 +195,7 @@ def fit_policy(
     shift_min_batch_size: int = 20,
     shift_effect_floor: float = 0.02,
     shift_seed: int = 0,
+    label_version: str | None = None,
 ) -> GatePolicy:
     """Fit an acceptance threshold on labeled validation data.
 
@@ -213,10 +235,10 @@ def fit_policy(
     rows = list(validation_records)
     if not rows or any(row.correct is None for row in rows):
         raise ValueError("labeled validation records are required")
-    ranked = sorted(rows, key=lambda row: row.confidence, reverse=True)
+    ranked = sorted(rows, key=lambda row: row.confidence)
     total = len(ranked)
     minimum = max(1, int(min_coverage * total + 0.999999))
-    ascending = sorted(row.confidence for row in ranked)
+    ascending = [row.confidence for row in ranked]
 
     def cost_at(kept: int, errors: int, threshold: float) -> float:
         assert costs is not None
@@ -231,15 +253,18 @@ def fit_policy(
             + abstain * costs.abstain_cost
         )
 
-    errors = 0
+    errors = sum(not row.correct for row in ranked)
     best: tuple[int, float, float, float | None, float | None] | None = None
     closest: dict[str, object] | None = None
     largest_below_minimum: dict[str, object] | None = None
-    for kept, row in enumerate(ranked, start=1):
-        errors += int(not row.correct)
-        # A deployed >= threshold accepts every member of a tie group.
-        if kept < total and ranked[kept].confidence == row.confidence:
-            continue
+    # Visit the highest coverage first. At index i the accepted set is ranked[i:].
+    # A threshold can only start at the first member of a tie group.
+    for i, row in enumerate(ranked):
+        if i:
+            errors -= int(not ranked[i - 1].correct)
+            if ranked[i - 1].confidence == row.confidence:
+                continue
+        kept = total - i
         risk = errors / kept
         criterion = None
         if max_risk is not None:
@@ -257,23 +282,25 @@ def fit_policy(
             "risk_criterion": criterion,
         }
         if kept < minimum:
-            if risk_ok and criterion is not None:
+            if risk_ok and criterion is not None and largest_below_minimum is None:
                 largest_below_minimum = point
             continue
-        if criterion is not None and (closest is None or criterion < closest["risk_criterion"]):
+        if criterion is not None and (closest is None or criterion <= closest["risk_criterion"]):
             closest = point
         if not risk_ok:
             continue
         if costs is None:
             best = kept, row.confidence, risk, criterion, None
-        else:
-            cost = cost_at(kept, errors, row.confidence)
-            # Equal-cost candidates resolve to the higher coverage.
-            if best is None or cost <= best[4]:
-                best = kept, row.confidence, risk, criterion, cost
+            break
+        cost = cost_at(kept, errors, row.confidence)
+        # Keep the higher coverage when two costs tie.
+        if best is None or cost < best[4]:
+            best = kept, row.confidence, risk, criterion, cost
 
     all_human_cost = None if costs is None else costs.human_review
     shared = {
+        "label_version": label_version,
+        "schema_version": "1.4" if label_version is not None else "1.3",
         "reference_histogram": confidence_histogram(
             (row.confidence for row in rows), bins=histogram_bins
         ),
@@ -367,10 +394,11 @@ def fit_policy(
 
 
 def route_batch(
-    records: Iterable[PredictionRecord], policy: GatePolicy
+    records: Iterable[PredictionRecord], policy: GatePolicy, *, label_version: str | None = None
 ) -> tuple[list[Decision], dict[str, object]]:
     """Route a batch using shift-first, prediction-second decision control."""
 
+    policy.check_label_version(label_version)
     rows = list(records)
     if not rows:
         raise ValueError("at least one record is required")
@@ -438,4 +466,6 @@ def route_batch(
         "severe_shift": severe_shift,
         "actions": counts,
     }
+    if label_version is not None:
+        summary["label_version"] = label_version
     return decisions, summary

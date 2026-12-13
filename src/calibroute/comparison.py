@@ -13,6 +13,7 @@ def compare_policies(
     *,
     fixed_threshold: float,
     costs: ActionCosts | None = None,
+    label_version: str | None = None,
 ) -> dict[str, object]:
     """Compare all-accept, fixed-threshold/review, and CalibRoute empirically.
 
@@ -28,7 +29,7 @@ def compare_policies(
         raise ValueError("fixed_threshold must be between 0 and 1")
     if costs is None and policy.costs is not None:
         costs = ActionCosts.from_dict(policy.costs)
-    decisions, shift = route_batch(rows, policy)
+    decisions, shift = route_batch(rows, policy, label_version=label_version)
     actions = {
         "accept_all": [Action.ACCEPT] * len(rows),
         "fixed_threshold": [

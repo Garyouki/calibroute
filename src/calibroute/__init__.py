@@ -5,6 +5,7 @@ from .comparison import compare_policies
 from .costs import ActionCosts
 from .metrics import audit_records
 from .models import Action, Decision, PredictionRecord
+from .monitor import monitor_outcomes
 from .policy import GatePolicy, InfeasiblePolicyError, fit_policy, route_batch
 from .shift import calibrate_js_threshold, confidence_histogram, js_divergence
 from .validation import validate_policy
@@ -24,8 +25,9 @@ __all__ = [
     "confidence_histogram",
     "fit_policy",
     "js_divergence",
+    "monitor_outcomes",
     "route_batch",
     "validate_policy",
 ]
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"

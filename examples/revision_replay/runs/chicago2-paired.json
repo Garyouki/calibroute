@@ -1,0 +1,158 @@
+{
+  "world": "chicago",
+  "seed": 2,
+  "package": "0.8.0",
+  "threshold": 0.14088989310704605,
+  "fit_seconds": 0.07376479100003053,
+  "hold": {
+    "total": 22719,
+    "accepted": 22714,
+    "errors": 1113,
+    "flagged": 0,
+    "batches": 91,
+    "verdicts": {
+      "within_limit": 91
+    },
+    "prefix_verdicts": {
+      "5": {
+        "unresolved": 91
+      },
+      "10": {
+        "unresolved": 91
+      },
+      "15": {
+        "unresolved": 91
+      },
+      "20": {
+        "unresolved": 91
+      }
+    },
+    "first": {
+      "accepted": 250,
+      "errors": 8,
+      "score_status": "within_reference_range",
+      "verdict": "within_limit",
+      "feedback": {
+        "5": {
+          "n": 13,
+          "verdict": "unresolved"
+        },
+        "10": {
+          "n": 25,
+          "verdict": "unresolved"
+        },
+        "15": {
+          "n": 38,
+          "verdict": "unresolved"
+        },
+        "20": {
+          "n": 50,
+          "verdict": "unresolved"
+        }
+      },
+      "first_conclusive_breach": null
+    },
+    "buckets": {
+      "0": {
+        "n": 1000,
+        "accepted": 1000,
+        "correct": 959,
+        "flags": 0
+      },
+      "1000": {
+        "n": 4000,
+        "accepted": 3998,
+        "correct": 3804,
+        "flags": 0
+      },
+      "5000": {
+        "n": 15000,
+        "accepted": 14998,
+        "correct": 14283,
+        "flags": 0
+      },
+      "20000": {
+        "n": 2719,
+        "accepted": 2718,
+        "correct": 2555,
+        "flags": 0
+      }
+    }
+  },
+  "version_mismatch_stopped": true,
+  "post": {
+    "total": 120000,
+    "accepted": 0,
+    "errors": 0,
+    "flagged": 480,
+    "batches": 480,
+    "verdicts": {
+      "no_accepted": 480
+    },
+    "prefix_verdicts": {
+      "5": {
+        "no_accepted": 480
+      },
+      "10": {
+        "no_accepted": 480
+      },
+      "15": {
+        "no_accepted": 480
+      },
+      "20": {
+        "no_accepted": 480
+      }
+    },
+    "first": {
+      "accepted": 0,
+      "errors": 0,
+      "score_status": "severe_shift",
+      "verdict": "no_accepted",
+      "feedback": {
+        "5": {
+          "n": 0,
+          "verdict": "no_accepted"
+        },
+        "10": {
+          "n": 0,
+          "verdict": "no_accepted"
+        },
+        "15": {
+          "n": 0,
+          "verdict": "no_accepted"
+        },
+        "20": {
+          "n": 0,
+          "verdict": "no_accepted"
+        }
+      },
+      "first_conclusive_breach": null
+    },
+    "buckets": {
+      "0": {
+        "n": 1000,
+        "accepted": 0,
+        "correct": 0,
+        "flags": 4
+      },
+      "1000": {
+        "n": 4000,
+        "accepted": 0,
+        "correct": 0,
+        "flags": 16
+      },
+      "5000": {
+        "n": 15000,
+        "accepted": 0,
+        "correct": 0,
+        "flags": 60
+      },
+      "20000": {
+        "n": 100000,
+        "accepted": 0,
+        "correct": 0,
+        "flags": 400
+      }
+    }
+  }
+}
