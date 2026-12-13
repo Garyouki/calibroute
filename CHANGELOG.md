@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 - 2026-12-12
+
+- Add `calibroute demo` for an offline comparison on synthetic document
+  predictions, including a stress test with unchanged confidence scores.
+- Add `validate --require-pass` for scripts that require a passing risk bound.
+  The default exit codes and saved policy format are unchanged.
+
 ## 0.6.0 - 2026-11-22
 
 - Add declared action costs (`ActionCosts`) and a cost objective to `fit_policy`

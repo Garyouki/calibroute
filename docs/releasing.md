@@ -25,6 +25,8 @@ PyPI publisher has been configured and release metadata is finalized.
 ## Release checks
 
 1. Run tests, lint, the case study, and build checks below.
+   Also install the wheel in a clean environment outside the checkout and run
+   `calibroute demo` without access to the example files.
 2. Check package version, `__version__`, CITATION, and changelog agree.
 3. On actual release, set CITATION `date-released` to that release date and
    replace the changelog's pending marker. Create an annotated version tag

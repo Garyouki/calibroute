@@ -15,6 +15,7 @@ from .adapters.financial_ner import (
 from .adapters.shiftguard import read_shiftguard_records, write_shiftguard_csv
 from .comparison import compare_policies, render_comparison
 from .costs import ActionCosts
+from .demo import run_demo
 from .io import read_policy, read_records, write_decisions, write_json
 from .metrics import audit_records
 from .policy import InfeasiblePolicyError, fit_policy, route_batch
@@ -56,6 +57,8 @@ def build_parser() -> argparse.ArgumentParser:
         description="Evaluate confidence, fit a selective policy, and route uncertain AI outputs.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
+
+    subparsers.add_parser("demo", help="Compare routing rules offline on synthetic predictions.")
 
     audit = subparsers.add_parser("audit", help="Audit labeled predictions.")
     audit.add_argument("--input", required=True, help="CSV or JSONL predictions.")
@@ -130,6 +133,11 @@ def build_parser() -> argparse.ArgumentParser:
     validate.add_argument("--output", required=True)
     validate.add_argument("--max-risk", type=float)
     validate.add_argument(
+        "--require-pass",
+        action="store_true",
+        help="Exit 0 only for a passing risk bound, including when using a cost policy.",
+    )
+    validate.add_argument(
         "--confidence-level", type=float, help="Override the confidence level saved in the policy."
     )
     compare = subparsers.add_parser("compare", help="Compare three frozen rules on labeled data.")
@@ -146,7 +154,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
-        if args.command == "compare":
+        if args.command == "demo":
+            return run_demo()
+        elif args.command == "compare":
             rows = read_records(args.input)
             if args.domain is not None:
                 rows = [row for row in rows if row.domain == args.domain]
@@ -172,7 +182,10 @@ def main(argv: list[str] | None = None) -> int:
             write_json(args.output, report)
             print(json.dumps(report, indent=2))
             print(f"verdict: {report['verdict']} - {report['verdict_explanation']}")
-            if report["verdict"] in {"no_risk_limit", "all_human_fallback"}:
+            if not args.require_pass and report["verdict"] in {
+                "no_risk_limit",
+                "all_human_fallback",
+            }:
                 return 0
             return 0 if report["passed"] else 1
         elif args.command == "audit":
