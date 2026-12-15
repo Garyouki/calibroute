@@ -8,6 +8,8 @@ CalibRoute compares your current confidence cutoff with a threshold fitted on
 labeled predictions. See accepted errors, automation coverage and review workload
 side by side. Route new predictions to `accept`, `human_review` or `abstain`.
 
+Using Inspect AI? [Compare review thresholds on two evaluation logs](https://github.com/Garyouki/calibroute/blob/main/docs/inspect.md).
+
 ## Quick start
 
 Run a synthetic document extraction example locally with Python 3.10 or newer.
@@ -210,6 +212,8 @@ deployment distribution. See [design principles](https://github.com/Garyouki/cal
 
 ## Version compatibility
 
+Release **0.9.0** adds `compare-inspect` with the optional `inspect` extra (Python 3.11+).
+
 Release **0.8.0** adds `monitor`, `route --require-id` and optional
 `--label-version` checks. Use 0.8.0 or later throughout a versioned workflow.
 Older clients ignore label versions. Unversioned policies retain their format.
@@ -240,9 +244,9 @@ the PyPI package. Upgrade with `python -m pip install --upgrade calibroute-ai`.
 | Financial NER sentence case study | Compatible; obtain script/data from GitHub | Compatible; obtain script/data from GitHub |
 | ShiftGuard case study | Not compatible | Compatible; obtain script/data from GitHub |
 
-For reproducible installation, use `python -m pip install calibroute-ai==0.8.0`.
+For reproducible installation, use `python -m pip install calibroute-ai==0.9.0`.
 Example scripts and data are available in the repository; installing the wheel
-does not install the example folders. Check out tag `v0.8.0` for examples matching
+does not install the example folders. Check out tag `v0.9.0` for examples matching
 this release; GitHub `main` may receive further development changes.
 
 To check the active environment, run `python -m calibroute.cli --help` and

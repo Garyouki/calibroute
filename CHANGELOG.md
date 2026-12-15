@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0 - 2026-12-15
+
+- Compare a fitted human review threshold with a fixed cutoff on independent Inspect AI logs using `compare-inspect`. Install the optional `inspect` extra on Python 3.11+.
+- Report excluded scores, overlap errors and holdout evidence for each rule. See the [offline example](docs/inspect.md).
+
 ## 0.8.0 - 2026-12-12
 
 - Bind an optional label definition to a policy with `--label-version`.

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "calibroute-ai"
-version = "0.8.0"
+version = "0.9.0"
 description = "Uncertainty-aware evaluation and decision control for AI systems."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -31,6 +31,7 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
+inspect = ["inspect-ai>=0.3.297"]
 dev = ["pytest>=8", "ruff>=0.8", "build>=1.2", "twine>=6"]
 
 [project.urls]

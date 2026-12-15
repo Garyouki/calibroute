@@ -12,6 +12,7 @@ from .adapters.financial_ner import (
     read_financial_ner_records,
     write_records_csv,
 )
+from .adapters.inspect_logs import compare_inspect
 from .adapters.shiftguard import read_shiftguard_records, write_shiftguard_csv
 from .comparison import compare_policies, render_comparison
 from .costs import ActionCosts
@@ -153,6 +154,17 @@ def build_parser() -> argparse.ArgumentParser:
     validate.add_argument(
         "--confidence-level", type=float, help="Override the confidence level saved in the policy."
     )
+    inspect = subparsers.add_parser(
+        "compare-inspect", help="Compare review thresholds on Inspect logs."
+    )
+    inspect.add_argument("--development", required=True)
+    inspect.add_argument("--holdout", required=True)
+    inspect.add_argument("--confidence-scorer", required=True)
+    inspect.add_argument("--correctness-scorer", required=True)
+    inspect.add_argument("--epoch", type=int, default=1)
+    inspect.add_argument("--max-risk", type=float, required=True)
+    inspect.add_argument("--fixed-threshold", type=float, required=True)
+    inspect.add_argument("--output", required=True, help="JSON report path.")
     compare = subparsers.add_parser("compare", help="Compare three frozen rules on labeled data.")
     compare.add_argument("--input", required=True)
     compare.add_argument("--policy", required=True)
@@ -190,6 +202,18 @@ def main(argv: list[str] | None = None) -> int:
             write_json(args.output, report)
             print(json.dumps(report, indent=2))
             return 0 if report["verdict"] == "within_limit" else 1
+        elif args.command == "compare-inspect":
+            report = compare_inspect(
+                args.development,
+                args.holdout,
+                confidence_scorer=args.confidence_scorer,
+                correctness_scorer=args.correctness_scorer,
+                epoch=args.epoch,
+                fixed_threshold=args.fixed_threshold,
+                max_risk=args.max_risk,
+            )
+            write_json(args.output, report)
+            print(f"Fitted threshold holdout verdict: {report['fitted']['verdict']}")
         elif args.command == "compare":
             rows = read_records(args.input)
             if args.domain is not None:
