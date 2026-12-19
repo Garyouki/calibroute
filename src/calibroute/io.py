@@ -59,6 +59,11 @@ def read_records(path: str | Path, *, require_id: bool = False) -> list[Predicti
     if suffix == ".csv":
         with source.open(newline="", encoding="utf-8-sig") as handle:
             reader = csv.DictReader(handle)
+            seen: set[str] = set()
+            for name in reader.fieldnames or ():
+                if name in seen:
+                    raise ValueError(f"line {reader.line_num}: duplicate CSV column {name!r}")
+                seen.add(name)
             for index, row in enumerate(reader, start=1):
                 try:
                     records.append(_record_from_mapping(row, index, require_id=require_id))
