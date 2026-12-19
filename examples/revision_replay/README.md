@@ -104,3 +104,27 @@ flagged counts in each revised bucket. The new checks rely on metadata or
 feedback. The confidence check itself is unchanged. Outcomes use the
 recorded codes as ground truth, without separate human adjudication.
 This replay covers two streams, one classifier family and simulated feedback.
+
+## Independent check on Gil's answers
+
+[The iyulab team reported a follow-up](https://github.com/iyulab/gil-replication/issues/1#issuecomment-7861333770)
+using their `alarm.py` replay with no revision notice. They applied the
+10% check to answers Gil showed, using 250-record batches starting at the
+revision. In the first revised OSHA batch, all 42 answers were wrong.
+Five labels therefore sufficed to prove a breach (5/42 > 10%). Our frozen
+policy accepted 234 records in split 0. With different accepted sets, the
+follow-up tests the method independently of our 30–31 label result.
+
+| Stream | Revised batches over 10% | Median labels to confirm (record order) | First rolling alarm (record) | First batch confirmation (record) |
+|---|---:|---:|---:|---:|
+| OSHA | 37 / 70 | 3 | 164 | 250 |
+| Chicago | 50 / 480 | 51 | 55 | 250 |
+
+Medians cover only batches that exceeded the limit. The team also tested
+20 shuffled feedback orders. Record positions count from the revision
+and assume immediate feedback. Neither replay measured real label delays.
+
+Gil's rolling precision monitor gave an earlier warning in both streams.
+The batch check established that a completed batch exceeded the error
+limit. It cannot identify the cause. Even before the revision, 3 of the
+last 20 OSHA batches exceeded the same limit.
