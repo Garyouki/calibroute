@@ -393,15 +393,7 @@ def fit_policy(
     )
 
 
-def route_batch(
-    records: Iterable[PredictionRecord], policy: GatePolicy, *, label_version: str | None = None
-) -> tuple[list[Decision], dict[str, object]]:
-    """Route a batch using shift-first, prediction-second decision control."""
-
-    policy.check_label_version(label_version)
-    rows = list(records)
-    if not rows:
-        raise ValueError("at least one record is required")
+def _batch_shift(rows: list[PredictionRecord], policy: GatePolicy) -> dict[str, object]:
     observed_histogram = confidence_histogram(
         (row.confidence for row in rows), bins=policy.histogram_bins
     )
@@ -422,6 +414,34 @@ def route_batch(
     severe_shift = bool(
         shift_evaluable and effective_threshold is not None and shift_score > effective_threshold
     )
+    return {
+        "count": len(rows),
+        "shift_score": shift_score,
+        "shift_evaluable": shift_evaluable,
+        "shift_status": (
+            "severe_shift"
+            if severe_shift
+            else "within_reference_range"
+            if shift_evaluable
+            else "insufficient_batch"
+        ),
+        "max_js_divergence": effective_threshold,
+        "severe_shift": severe_shift,
+    }
+
+
+def route_batch(
+    records: Iterable[PredictionRecord], policy: GatePolicy, *, label_version: str | None = None
+) -> tuple[list[Decision], dict[str, object]]:
+    """Route a batch using shift-first, prediction-second decision control."""
+
+    policy.check_label_version(label_version)
+    rows = list(records)
+    if not rows:
+        raise ValueError("at least one record is required")
+    summary = _batch_shift(rows, policy)
+    severe_shift = summary["severe_shift"]
+    shift_score = summary["shift_score"]
     decisions = []
     for row in rows:
         if policy.accept_disabled:
@@ -451,21 +471,7 @@ def route_batch(
     counts = {action.value: 0 for action in Action}
     for decision in decisions:
         counts[decision.action.value] += 1
-    summary = {
-        "count": len(rows),
-        "shift_score": shift_score,
-        "shift_evaluable": shift_evaluable,
-        "shift_status": (
-            "severe_shift"
-            if severe_shift
-            else "within_reference_range"
-            if shift_evaluable
-            else "insufficient_batch"
-        ),
-        "max_js_divergence": effective_threshold,
-        "severe_shift": severe_shift,
-        "actions": counts,
-    }
+    summary["actions"] = counts
     if label_version is not None:
         summary["label_version"] = label_version
     return decisions, summary

@@ -1,8 +1,11 @@
 """Check realized errors on the items actually accepted in one logged batch."""
 
+from collections import defaultdict
 from collections.abc import Iterable
+from datetime import datetime, timedelta, timezone
 
-from .models import Action
+from .models import Action, PredictionRecord
+from .policy import GatePolicy, _batch_shift
 
 
 def monitor_outcomes(
@@ -66,3 +69,48 @@ def monitor_outcomes(
         "verdict": verdict,
         "note": "Range over missing labels for this batch only. Future risk is unknown.",
     }
+
+
+def monitor_windows(
+    events: Iterable[tuple[datetime, PredictionRecord, str]],
+    policy: GatePolicy,
+    *,
+    window: timedelta,
+    max_risk: float,
+    label_version: str | None = None,
+) -> list[dict[str, object]]:
+    """Summarize nonempty UTC windows using logged actions and optional labels."""
+    policy.check_label_version(label_version)
+    if window <= timedelta(0):
+        raise ValueError("window must be positive")
+    epoch = datetime(1970, 1, 1, tzinfo=timezone.utc)
+    groups = defaultdict(list)
+    seen = set()
+    for timestamp, row, action in events:
+        if timestamp.utcoffset() is None:
+            raise ValueError("timestamps must include a UTC offset")
+        key = row.record_id.strip()
+        if key in seen:
+            raise ValueError("duplicate decision ID across events")
+        seen.add(key)
+        start = epoch + ((timestamp - epoch) // window) * window
+        groups[start].append((row, action))
+    if not groups:
+        raise ValueError("at least one event is required")
+
+    reports = []
+    for start, batch in sorted(groups.items()):
+        outcomes = monitor_outcomes(
+            ((row.record_id, action) for row, action in batch),
+            ((row.record_id, row.correct) for row, _ in batch if row.correct is not None),
+            max_risk=max_risk,
+        )
+        reports.append(
+            {
+                "start": start.isoformat(),
+                "end": (start + window).isoformat(),
+                "shift": _batch_shift([row for row, _ in batch], policy),
+                "outcomes": outcomes,
+            }
+        )
+    return reports
