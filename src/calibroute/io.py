@@ -74,6 +74,8 @@ def read_records(path: str | Path, *, require_id: bool = False) -> list[Predicti
                     raise ValueError(f"line {reader.line_num}: duplicate CSV column {name!r}")
                 seen.add(name)
             for index, row in enumerate(reader, start=1):
+                if None in row:
+                    raise ValueError(f"line {reader.line_num}: unexpected extra CSV fields")
                 try:
                     records.append(_record_from_mapping(row, index, require_id=require_id))
                 except (TypeError, ValueError) as error:
