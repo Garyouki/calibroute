@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.10.0 - 2026-12-19
+
+- Add `calibroute conformal` and `conformal_sets` for split conformal
+  prediction sets over `correct` and `incorrect`. See [conformal](docs/conformal.md).
+- Add optional bootstrap intervals for overall ECE, AUROC and AURC with
+  `audit --bootstrap N --seed S` or `audit_records(..., bootstrap=N, seed=S)`.
+  Zero (the default) disables resampling. See [bootstrap](docs/bootstrap.md).
+- Add `calibroute.adapters.structured_record` to label structured JSON
+  predictions by exact object equality with a reference. See [structured](docs/structured.md).
+- Add `calibroute.monitor.monitor_windows` to report confidence shift and
+  accepted errors per UTC time window. See [windows](docs/windows.md).
+
+### Stricter input checks
+
+These inputs were previously accepted and now raise errors:
+
+- Duplicate keys in JSONL and NDJSON prediction rows.
+- Duplicate headers, and rows with extra fields, in prediction CSV files.
+- Duplicate keys in policy JSON files.
+- A non-boolean `accept_disabled` value in a policy file. Policies written
+  by CalibRoute already store a JSON boolean and load unchanged.
+
 ## 0.9.0 - 2026-12-15
 
 - Compare a fitted human review threshold with a fixed cutoff on independent Inspect AI logs using `compare-inspect`. Install the optional `inspect` extra on Python 3.11+.

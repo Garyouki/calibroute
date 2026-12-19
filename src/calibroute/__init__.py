@@ -32,4 +32,4 @@ __all__ = [
     "validate_policy",
 ]
 
-__version__ = "0.9.0"
+__version__ = "0.10.0"

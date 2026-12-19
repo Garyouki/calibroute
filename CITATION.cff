@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: "If CalibRoute supports your research, please cite the software release."
 title: "CalibRoute: Uncertainty-Aware Evaluation and Decision Control for AI Systems"
 type: software
-version: 0.9.0
+version: 0.10.0
 doi: "10.5281/zenodo.24430274"
-date-released: 2026-12-15
+date-released: 2026-12-19
 repository-code: "https://github.com/Garyouki/calibroute"
 authors:
   - family-names: "Zheng"
