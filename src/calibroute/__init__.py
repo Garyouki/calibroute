@@ -2,6 +2,7 @@
 
 from .bounds import clopper_pearson_lower, clopper_pearson_upper
 from .comparison import compare_policies
+from .conformal import conformal_sets
 from .costs import ActionCosts
 from .metrics import audit_records
 from .models import Action, Decision, PredictionRecord
@@ -23,6 +24,7 @@ __all__ = [
     "clopper_pearson_upper",
     "compare_policies",
     "confidence_histogram",
+    "conformal_sets",
     "fit_policy",
     "js_divergence",
     "monitor_outcomes",
