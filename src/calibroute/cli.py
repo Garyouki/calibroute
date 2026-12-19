@@ -15,6 +15,7 @@ from .adapters.financial_ner import (
 from .adapters.inspect_logs import compare_inspect
 from .adapters.shiftguard import read_shiftguard_records, write_shiftguard_csv
 from .comparison import compare_policies, render_comparison
+from .conformal import conformal_sets
 from .costs import ActionCosts
 from .demo import run_demo
 from .io import (
@@ -68,6 +69,20 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     subparsers.add_parser("demo", help="Compare routing rules offline on synthetic predictions.")
+
+    conformal = subparsers.add_parser(
+        "conformal", help="Predict sets of possible correctness outcomes."
+    )
+    conformal.add_argument(
+        "--calibration", required=True, help="Separate labeled records with IDs."
+    )
+    conformal.add_argument(
+        "--input", required=True, help="New records with IDs and optional labels."
+    )
+    conformal.add_argument(
+        "--alpha", type=float, default=0.1, help="Marginal miscoverage level (default 0.1)."
+    )
+    conformal.add_argument("--output", required=True, help="JSON prediction sets and summary.")
 
     audit = subparsers.add_parser("audit", help="Audit labeled predictions.")
     audit.add_argument("--input", required=True, help="CSV or JSONL predictions.")
@@ -200,6 +215,14 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "demo":
             return run_demo()
+        elif args.command == "conformal":
+            report = conformal_sets(
+                read_records(args.calibration, require_id=True),
+                read_records(args.input, require_id=True),
+                alpha=args.alpha,
+            )
+            write_json(args.output, report)
+            print(json.dumps(report["summary"], indent=2))
         elif args.command == "monitor":
             report = monitor_outcomes(
                 read_monitor_csv(args.decisions, "action"),

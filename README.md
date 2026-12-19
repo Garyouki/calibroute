@@ -49,6 +49,7 @@ or [compare three rules](https://github.com/Garyouki/calibroute/blob/main/docs/c
 
 - Confidence calibration and error-ranking metrics
 - Risk-coverage analysis
+- [Split conformal prediction sets for correctness](https://github.com/Garyouki/calibroute/blob/main/docs/conformal.md)
 - Validation-only threshold fitting with a risk-limit or declared-cost objective
 - Tie-aware threshold fitting and independent holdout risk assessment with
   `pass` / `inconclusive` / `fail` verdicts
