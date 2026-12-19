@@ -130,7 +130,7 @@ def write_decisions(path: str | Path, decisions: Iterable[Decision]) -> None:
 
 
 def read_policy(path: str | Path) -> GatePolicy:
-    payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    payload = json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
     try:
         if not isinstance(payload, dict):
             raise TypeError("policy must be a JSON object")
