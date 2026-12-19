@@ -61,6 +61,25 @@ class IOTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, message):
                         read_policy(policy)
 
+    def test_saved_policy_rejects_duplicate_json_keys(self):
+        valid = (
+            '{"accept_threshold":0.95,"review_threshold":0.4,'
+            '"max_validation_risk":0.1,"validation_coverage":0.6,'
+            '"histogram_bins":2,"reference_histogram":[0.5,0.5]}'
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            policy = Path(directory) / "policy.json"
+            policy.write_text(valid, encoding="utf-8")
+            self.assertEqual(read_policy(policy).accept_threshold, 0.95)
+            for extra, key in (
+                ('"accept_threshold":0.5', "accept_threshold"),
+                ('"infeasibility":{"reason":"first","reason":"second"}', "reason"),
+            ):
+                with self.subTest(key=key):
+                    policy.write_text(valid[:-1] + "," + extra + "}", encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, f"duplicate JSON key '{key}'"):
+                        read_policy(policy)
+
     def test_write_decisions(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "decisions.csv"
