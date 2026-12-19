@@ -11,6 +11,15 @@ from .models import Decision, PredictionRecord
 from .policy import GatePolicy
 
 
+def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    row = {}
+    for key, value in pairs:
+        if key in row:
+            raise ValueError(f"duplicate JSON key {key!r}")
+        row[key] = value
+    return row
+
+
 def _parse_correct(value: object) -> bool | None:
     if value is None or str(value).strip() == "":
         return None
@@ -71,7 +80,7 @@ def read_records(path: str | Path, *, require_id: bool = False) -> list[Predicti
                 if not line.strip():
                     continue
                 try:
-                    row = json.loads(line)
+                    row = json.loads(line, object_pairs_hook=_unique_object)
                     if not isinstance(row, dict):
                         raise TypeError("prediction record must be a JSON object")
                     records.append(_record_from_mapping(row, index, require_id=require_id))
