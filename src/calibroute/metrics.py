@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import random
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
 from itertools import groupby
+from math import ceil
 
 from .models import PredictionRecord
 
@@ -108,10 +110,45 @@ def selective_points(
     return result
 
 
+def _bootstrap(
+    rows: list[PredictionRecord], bins: int, samples: int, seed: int
+) -> dict[str, object]:
+    """Overall 95% percentile intervals using independent row resampling."""
+    if samples < 40:
+        raise ValueError("bootstrap requires at least 40 resamples")
+    rng = random.Random(seed)
+    draws: dict[str, list[float]] = {"ece": [], "auroc": [], "aurc": []}
+    for _ in range(samples):
+        batch = rng.choices(rows, k=len(rows))
+        draws["ece"].append(expected_calibration_error(batch, bins))
+        draws["aurc"].append(risk_coverage(batch)[1])
+        auc = roc_auc(batch)
+        if auc is not None:
+            draws["auroc"].append(auc)
+    intervals = {}
+    for metric, values in draws.items():
+        values.sort()
+        count = len(values)
+        intervals[metric] = {
+            "valid_resamples": count,
+            "lower": values[ceil(count * 0.025) - 1] if count >= 40 else None,
+            "upper": values[ceil(count * 0.975) - 1] if count >= 40 else None,
+        }
+    return {
+        "method": "percentile",
+        "confidence_level": 0.95,
+        "resamples": samples,
+        "seed": seed,
+        "intervals": intervals,
+    }
+
+
 def audit_records(
     records: Iterable[PredictionRecord],
     *,
     bins: int = 10,
+    bootstrap: int = 0,
+    seed: int = 0,
     coverages: Sequence[float] = (0.25, 0.5, 0.75, 1.0),
 ) -> dict[str, object]:
     """Create a machine-readable confidence and selective-prediction audit."""
@@ -135,7 +172,7 @@ def audit_records(
             "selective": selective_points(group, coverages),
         }
 
-    return {
+    report = {
         "schema_version": "1.1",
         "overall": {
             **summarize(rows),
@@ -143,3 +180,6 @@ def audit_records(
         },
         "domains": {name: summarize(group) for name, group in sorted(by_domain.items())},
     }
+    if bootstrap:
+        report["bootstrap"] = _bootstrap(rows, bins, bootstrap, seed)
+    return report

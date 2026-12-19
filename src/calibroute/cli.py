@@ -73,6 +73,13 @@ def build_parser() -> argparse.ArgumentParser:
     audit.add_argument("--input", required=True, help="CSV or JSONL predictions.")
     audit.add_argument("--output", required=True, help="Output .json or .md report.")
     audit.add_argument("--bins", type=int, default=10)
+    audit.add_argument(
+        "--bootstrap",
+        type=int,
+        default=0,
+        help="Overall 95%% intervals (0 disables, minimum 40 resamples).",
+    )
+    audit.add_argument("--seed", type=int, default=0, help="Bootstrap seed.")
     audit.add_argument("--coverages", type=float, nargs="+", default=[0.25, 0.5, 0.75, 1.0])
 
     fit = subparsers.add_parser("fit", help="Fit a policy on labeled validation data.")
@@ -250,7 +257,11 @@ def main(argv: list[str] | None = None) -> int:
             return 0 if report["passed"] else 1
         elif args.command == "audit":
             report = audit_records(
-                read_records(args.input), bins=args.bins, coverages=args.coverages
+                read_records(args.input),
+                bins=args.bins,
+                coverages=args.coverages,
+                bootstrap=args.bootstrap,
+                seed=args.seed,
             )
             output = Path(args.output)
             if output.suffix.lower() in {".md", ".markdown"}:
