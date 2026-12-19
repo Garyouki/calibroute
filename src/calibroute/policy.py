@@ -55,6 +55,8 @@ class GatePolicy:
             raise ValueError("thresholds must satisfy 0 <= review <= accept <= 1")
         if not 0 <= self.max_validation_risk <= 1:
             raise ValueError("max_validation_risk must be between 0 and 1")
+        if not isinstance(self.accept_disabled, bool):
+            raise TypeError("accept_disabled must be a boolean")
         if self.accept_disabled:
             if self.validation_coverage != 0:
                 raise ValueError("an all-human policy must have zero validation_coverage")
@@ -150,7 +152,7 @@ class GatePolicy:
             ),
             validation_expected_cost=_optional_float(payload.get("validation_expected_cost")),
             validation_all_human_cost=_optional_float(payload.get("validation_all_human_cost")),
-            accept_disabled=bool(payload.get("accept_disabled", False)),
+            accept_disabled=payload.get("accept_disabled", False),
             infeasibility=payload.get("infeasibility"),
             schema_version=str(payload.get("schema_version", "1.0")),
             label_version=payload.get("label_version"),
