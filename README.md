@@ -50,6 +50,9 @@ or [compare three rules](https://github.com/Garyouki/calibroute/blob/main/docs/c
 - Confidence calibration and error-ranking metrics
 - Risk-coverage analysis
 - [Split conformal prediction sets for correctness](https://github.com/Garyouki/calibroute/blob/main/docs/conformal.md)
+- [Optional bootstrap intervals for audit metrics](https://github.com/Garyouki/calibroute/blob/main/docs/bootstrap.md)
+- [Exact-match labels for structured JSON outputs](https://github.com/Garyouki/calibroute/blob/main/docs/structured.md)
+- [Confidence shift and accepted errors by time window](https://github.com/Garyouki/calibroute/blob/main/docs/windows.md)
 - Validation-only threshold fitting with a risk-limit or declared-cost objective
 - Tie-aware threshold fitting and independent holdout risk assessment with
   `pass` / `inconclusive` / `fail` verdicts
@@ -213,6 +216,10 @@ deployment distribution. See [design principles](https://github.com/Garyouki/cal
 
 ## Version compatibility
 
+Release **0.10.0** adds `conformal`, `audit --bootstrap`, the structured JSON
+adapter and time-window monitoring. It rejects duplicate keys and headers,
+extra CSV fields and a non-boolean `accept_disabled` in policy files.
+
 Release **0.9.0** adds `compare-inspect` with the optional `inspect` extra (Python 3.11+).
 
 Release **0.8.0** adds `monitor`, `route --require-id` and optional
@@ -245,9 +252,9 @@ the PyPI package. Upgrade with `python -m pip install --upgrade calibroute-ai`.
 | Financial NER sentence case study | Compatible; obtain script/data from GitHub | Compatible; obtain script/data from GitHub |
 | ShiftGuard case study | Not compatible | Compatible; obtain script/data from GitHub |
 
-For reproducible installation, use `python -m pip install calibroute-ai==0.9.0`.
+For reproducible installation, use `python -m pip install calibroute-ai==0.10.0`.
 Example scripts and data are available in the repository; installing the wheel
-does not install the example folders. Check out tag `v0.9.0` for examples matching
+does not install the example folders. Check out tag `v0.10.0` for examples matching
 this release; GitHub `main` may receive further development changes.
 
 To check the active environment, run `python -m calibroute.cli --help` and
