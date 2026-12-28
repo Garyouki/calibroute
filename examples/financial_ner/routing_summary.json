@@ -25,7 +25,7 @@
       "errors": 19,
       "passed": true,
       "risk_lower_bound": 0.045214119699657385,
-      "risk_upper_bound": 0.09867473238486535,
+      "risk_upper_bound": 0.09867473238486532,
       "scope": "fixed_threshold_before_shift_gate",
       "verdict": "pass",
       "verdict_explanation": "The holdout upper bound is at or below the declared risk limit."
