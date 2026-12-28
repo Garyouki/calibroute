@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Add `calibroute fit-stopping` and `calibroute check-stopping` to calibrate when a
+  tool-using agent should stop. Risk is counted per task, not per turn, and the report
+  separates premature, on-time, late and missed stops. See [stopping](docs/stopping.md).
+- Add `fit_stopping_policy`, `check_stopping_policy`, `StoppingPolicy` and `Trajectory`.
+- Add an [agent stopping example](examples/agent_stopping/README.md) with logged trajectories.
+
 ## 0.10.0 - 2026-12-19
 
 - Add `calibroute conformal` and `conformal_sets` for split conformal

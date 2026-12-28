@@ -53,6 +53,7 @@ or [compare three rules](https://github.com/Garyouki/calibroute/blob/main/docs/c
 - [Optional bootstrap intervals for audit metrics](https://github.com/Garyouki/calibroute/blob/main/docs/bootstrap.md)
 - [Exact-match labels for structured JSON outputs](https://github.com/Garyouki/calibroute/blob/main/docs/structured.md)
 - [Confidence shift and accepted errors by time window](https://github.com/Garyouki/calibroute/blob/main/docs/windows.md)
+- [Stopping thresholds for tool-using agents, with risk counted per task](https://github.com/Garyouki/calibroute/blob/main/docs/stopping.md)
 - Validation-only threshold fitting with a risk-limit or declared-cost objective
 - Tie-aware threshold fitting and independent holdout risk assessment with
   `pass` / `inconclusive` / `fail` verdicts
@@ -153,6 +154,9 @@ See [design principles](https://github.com/Garyouki/calibroute/blob/main/docs/de
 
 Additional columns are preserved as metadata.
 
+Each row must be an independent prediction. For the turns of an agent run, use
+[`fit-stopping`](https://github.com/Garyouki/calibroute/blob/main/docs/stopping.md) instead of `fit`.
+
 The default fit searches thresholds using pointwise 95% Clopper-Pearson bounds.
 Threshold selection on the same labels does **not** provide a 95% guarantee for
 the selected policy. Freeze the policy, then assess it on a separate IID holdout:
@@ -215,6 +219,8 @@ Thresholds should be revalidated after changes to the model, task, prompt, or
 deployment distribution. See [design principles](https://github.com/Garyouki/calibroute/blob/main/docs/design.md) for details.
 
 ## Version compatibility
+
+The `fit-stopping` and `check-stopping` commands are on `main` and not yet in a PyPI release.
 
 Release **0.10.0** adds `conformal`, `audit --bootstrap`, the structured JSON
 adapter and time-window monitoring. It rejects duplicate keys and headers,
