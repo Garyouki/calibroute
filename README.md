@@ -220,7 +220,8 @@ deployment distribution. See [design principles](https://github.com/Garyouki/cal
 
 ## Version compatibility
 
-The `fit-stopping` and `check-stopping` commands are on `main` and not yet in a PyPI release.
+Release **0.11.0** adds `fit-stopping` and `check-stopping` for tool-using agents. Existing
+commands and saved policies are unchanged.
 
 Release **0.10.0** adds `conformal`, `audit --bootstrap`, the structured JSON
 adapter and time-window monitoring. It rejects duplicate keys and headers,
@@ -258,9 +259,9 @@ the PyPI package. Upgrade with `python -m pip install --upgrade calibroute-ai`.
 | Financial NER sentence case study | Compatible; obtain script/data from GitHub | Compatible; obtain script/data from GitHub |
 | ShiftGuard case study | Not compatible | Compatible; obtain script/data from GitHub |
 
-For reproducible installation, use `python -m pip install calibroute-ai==0.10.0`.
+For reproducible installation, use `python -m pip install calibroute-ai==0.11.0`.
 Example scripts and data are available in the repository; installing the wheel
-does not install the example folders. Check out tag `v0.10.0` for examples matching
+does not install the example folders. Check out tag `v0.11.0` for examples matching
 this release; GitHub `main` may receive further development changes.
 
 To check the active environment, run `python -m calibroute.cli --help` and
