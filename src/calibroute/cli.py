@@ -30,6 +30,12 @@ from .metrics import audit_records
 from .monitor import monitor_outcomes
 from .policy import InfeasiblePolicyError, fit_policy, route_batch
 from .report import render_markdown
+from .stopping import (
+    check_stopping_policy,
+    fit_stopping_policy,
+    read_stopping_policy,
+    read_trajectories,
+)
 from .validation import validate_policy
 
 
@@ -206,6 +212,26 @@ def build_parser() -> argparse.ArgumentParser:
         "--max-risk", type=float, required=True, help="Error limit for this batch."
     )
     monitor.add_argument("--output", required=True, help="Batch report JSON.")
+    fit_stopping = subparsers.add_parser(
+        "fit-stopping", help="Fit when an agent should stop, counting risk per task."
+    )
+    fit_stopping.add_argument("--input", required=True, help="Development trajectories JSONL.")
+    fit_stopping.add_argument("--output", required=True, help="Stopping policy JSON.")
+    fit_stopping.add_argument(
+        "--max-risk", type=float, required=True, help="Limit on the share of tasks stopped early."
+    )
+    fit_stopping.add_argument("--confidence-level", type=float, default=0.95)
+    fit_stopping.add_argument(
+        "--consecutive", type=int, default=1, help="Scores in a row needed to stop (default 1)."
+    )
+    check_stopping = subparsers.add_parser(
+        "check-stopping", help="Check a frozen stopping policy on holdout tasks."
+    )
+    check_stopping.add_argument("--input", required=True, help="Holdout trajectories JSONL.")
+    check_stopping.add_argument("--policy", required=True)
+    check_stopping.add_argument("--output", required=True, help="JSON report path.")
+    check_stopping.add_argument("--fixed-threshold", type=float, help="Optional baseline.")
+    check_stopping.add_argument("--max-risk", type=float, help="Override the saved limit.")
     return parser
 
 
@@ -232,6 +258,36 @@ def main(argv: list[str] | None = None) -> int:
             write_json(args.output, report)
             print(json.dumps(report, indent=2))
             return 0 if report["verdict"] == "within_limit" else 1
+        elif args.command == "fit-stopping":
+            stopping = fit_stopping_policy(
+                read_trajectories(args.input),
+                max_risk=args.max_risk,
+                confidence_level=args.confidence_level,
+                consecutive=args.consecutive,
+            )
+            write_json(args.output, stopping.as_dict())
+            print(
+                f"fitted stopping policy: score>={stopping.threshold:.4f} on "
+                f"{stopping.consecutive} turn(s) in a row, premature tasks="
+                f"{stopping.development_premature}/{stopping.development_tasks}, "
+                f"risk upper bound={stopping.risk_upper_bound:.4f}"
+            )
+            print("next: run `calibroute check-stopping` on untouched holdout tasks.")
+        elif args.command == "check-stopping":
+            report = check_stopping_policy(
+                read_trajectories(args.input),
+                read_stopping_policy(args.policy),
+                fixed_threshold=args.fixed_threshold,
+                max_risk=args.max_risk,
+            )
+            write_json(args.output, report)
+            for name, rule in report["rules"].items():
+                print(
+                    f"{name}: premature {rule['premature']}/{rule['tasks']}, "
+                    f"on time {rule['on_time']}, late {rule['late']}, missed {rule['missed']}"
+                )
+            print(f"verdict: {report['verdict']} - {report['verdict_explanation']}")
+            return 0 if report["verdict"] == "pass" else 1
         elif args.command == "compare-inspect":
             report = compare_inspect(
                 args.development,
