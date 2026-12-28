@@ -43,15 +43,18 @@ Passing the pooled turns to `fit` instead gives no feasible threshold for either
 
 ## Reproduce
 
-From the repository root, without a model:
+No model is needed. Use Python 3.10 or newer:
 
 ```bash
+python -m pip install calibroute-ai==0.11.0
+git clone --branch v0.11.0 --depth 1 https://github.com/Garyouki/calibroute.git
+cd calibroute
 data=examples/agent_stopping/data
 calibroute fit-stopping --input "$data/llama3.1-8b-development.jsonl" --max-risk 0.10 --output stopping.json
 calibroute check-stopping --input "$data/llama3.1-8b-holdout.jsonl" --policy stopping.json --fixed-threshold 0.5 --output check.json
 ```
 
-The second command exits 1 here because the verdict is `inconclusive`.
+`check-stopping` exits 1 here because the verdict is `inconclusive`.
 
 To collect new trajectories, start Ollama locally and run, for example,
 `python examples/agent_stopping/collect.py --model llama3.1:8b --start 1000 --n 200 --out development.jsonl`.
