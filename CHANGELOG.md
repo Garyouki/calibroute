@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.11.0 - 2026-12-28
 
 - Add `calibroute fit-stopping` and `calibroute check-stopping` to calibrate when a
   tool-using agent should stop. Risk is counted per task, not per turn, and the report
