@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Add `--group-by COLUMN` to `fit` and `validate`, and `group_by` to `fit_policy` and
+  `validate_policy`. Risk bounds then count groups of related records, such as frames of
+  one trajectory, instead of treating every row as independent. See [groups](docs/groups.md).
+- Grouped policies use schema 1.5 and store the column name. Calls without `group_by`,
+  their policy files and their reports are unchanged.
+
 ## 0.11.0 - 2026-12-28
 
 - Add `calibroute fit-stopping` and `calibroute check-stopping` to calibrate when a

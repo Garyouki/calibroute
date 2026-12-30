@@ -54,6 +54,7 @@ or [compare three rules](https://github.com/Garyouki/calibroute/blob/main/docs/c
 - [Exact-match labels for structured JSON outputs](https://github.com/Garyouki/calibroute/blob/main/docs/structured.md)
 - [Confidence shift and accepted errors by time window](https://github.com/Garyouki/calibroute/blob/main/docs/windows.md)
 - [Stopping thresholds for tool-using agents, with risk counted per task](https://github.com/Garyouki/calibroute/blob/main/docs/stopping.md)
+- [Risk counted per group of related records](https://github.com/Garyouki/calibroute/blob/main/docs/groups.md)
 - Validation-only threshold fitting with a risk-limit or declared-cost objective
 - Tie-aware threshold fitting and independent holdout risk assessment with
   `pass` / `inconclusive` / `fail` verdicts
@@ -154,7 +155,9 @@ See [design principles](https://github.com/Garyouki/calibroute/blob/main/docs/de
 
 Additional columns are preserved as metadata.
 
-Each row must be an independent prediction. For the turns of an agent run, use
+Each row must be an independent prediction. If rows are related, such as pages of one
+document, pass [`--group-by`](https://github.com/Garyouki/calibroute/blob/main/docs/groups.md)
+to `fit` and `validate`. For the turns of an agent run, use
 [`fit-stopping`](https://github.com/Garyouki/calibroute/blob/main/docs/stopping.md) instead of `fit`.
 
 The default fit searches thresholds using pointwise 95% Clopper-Pearson bounds.

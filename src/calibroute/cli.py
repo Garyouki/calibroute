@@ -205,6 +205,12 @@ def build_parser() -> argparse.ArgumentParser:
             "--label-version",
             help="Label definition for this dataset. Must match the version used at fit time.",
         )
+    for command in (fit, validate):
+        command.add_argument(
+            "--group-by",
+            metavar="COLUMN",
+            help="Count risk per group of related records, such as frames of one trajectory.",
+        )
     monitor = subparsers.add_parser("monitor", help="Check accepted errors as labels arrive.")
     monitor.add_argument("--decisions", required=True, help="Decisions CSV from route.")
     monitor.add_argument("--labels", required=True, help="CSV with id,correct. Omit pending IDs.")
@@ -324,6 +330,7 @@ def main(argv: list[str] | None = None) -> int:
                 max_risk=args.max_risk,
                 confidence_level=args.confidence_level,
                 label_version=args.label_version,
+                group_by=args.group_by,
             )
             write_json(args.output, report)
             print(json.dumps(report, indent=2))
@@ -366,6 +373,7 @@ def main(argv: list[str] | None = None) -> int:
                 confidence_level=args.confidence_level,
                 shift_min_batch_size=args.shift_min_batch_size,
                 shift_effect_floor=args.shift_effect_floor,
+                group_by=args.group_by,
             )
             write_json(args.output, policy.as_dict())
             bound = (
@@ -385,12 +393,18 @@ def main(argv: list[str] | None = None) -> int:
                 if policy.validation_expected_cost is not None
                 else ""
             )
+            groups = (
+                f"groups with an accepted error={policy.validation_group_errors}/"
+                f"{policy.validation_accepted_groups}, "
+                if policy.group_by is not None
+                else ""
+            )
             print(
                 "fitted policy: "
                 f"objective={policy.objective}, "
                 f"accept>={policy.accept_threshold:.4f}, "
                 f"validation risk={policy.max_validation_risk:.4f}, "
-                f"{bound}"
+                f"{bound}{groups}"
                 f"coverage={policy.validation_coverage:.4f}"
                 f"{cost}"
             )
