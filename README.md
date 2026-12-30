@@ -10,6 +10,8 @@ side by side. Route new predictions to `accept`, `human_review` or `abstain`.
 
 Using Inspect AI? [Compare review thresholds on two evaluation logs](https://github.com/Garyouki/calibroute/blob/main/docs/inspect.md).
 
+Building a tool-using agent? [Calibrate when it should stop](https://github.com/Garyouki/calibroute/blob/main/docs/stopping.md).
+
 ## Quick start
 
 Run a synthetic document extraction example locally with Python 3.10 or newer.
