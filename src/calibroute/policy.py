@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import math
 from bisect import bisect_left
+from collections import Counter
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 
 from .bounds import clopper_pearson_upper
 from .costs import ActionCosts
+from .groups import check_group_by, count_groups, group_keys
 from .models import Action, Decision, PredictionRecord
 from .shift import calibrate_js_threshold, confidence_histogram, js_divergence
 
@@ -41,8 +43,15 @@ class GatePolicy:
     infeasibility: dict[str, object] | None = None
     schema_version: str = "1.3"
     label_version: str | None = None
+    group_by: str | None = None
+    validation_accepted_groups: int | None = None
+    validation_group_errors: int | None = None
 
     def __post_init__(self) -> None:
+        if self.schema_version == "1.5" and self.group_by is None:
+            raise ValueError("schema 1.5 requires group_by. Reload the original policy.")
+        if self.group_by is not None:
+            check_group_by(self.group_by)
         if self.schema_version == "1.4" and self.label_version is None:
             raise ValueError("schema 1.4 requires label_version. Reload the original policy.")
         if self.label_version is not None and (
@@ -109,6 +118,9 @@ class GatePolicy:
         data = asdict(self)
         if self.label_version is None:
             del data["label_version"]
+        if self.group_by is None:
+            for name in ("group_by", "validation_accepted_groups", "validation_group_errors"):
+                del data[name]
         return data
 
     @classmethod
@@ -156,11 +168,20 @@ class GatePolicy:
             infeasibility=payload.get("infeasibility"),
             schema_version=str(payload.get("schema_version", "1.0")),
             label_version=payload.get("label_version"),
+            group_by=payload.get("group_by"),
+            validation_accepted_groups=payload.get("validation_accepted_groups"),
+            validation_group_errors=payload.get("validation_group_errors"),
         )
 
 
 OBJECTIVES = {"max_coverage", "min_cost", "all_human_fallback"}
 ON_INFEASIBLE = {"raise", "all_human"}
+
+
+def _drop(counts: Counter[str], key: str) -> None:
+    counts[key] -= 1
+    if not counts[key]:
+        del counts[key]
 
 
 def _optional_float(value: object) -> float | None:
@@ -198,6 +219,7 @@ def fit_policy(
     shift_effect_floor: float = 0.02,
     shift_seed: int = 0,
     label_version: str | None = None,
+    group_by: str | None = None,
 ) -> GatePolicy:
     """Fit an acceptance threshold on labeled validation data.
 
@@ -213,6 +235,12 @@ def fit_policy(
     Bounds used during threshold search are pointwise diagnostics, not
     selection-adjusted guarantees. Evaluate the frozen threshold with
     validate_policy on an independent IID holdout.
+
+    ``group_by`` names a metadata column that marks related records, such as
+    frames of one trajectory. The risk criterion then counts groups: a group is
+    wrong if any of its accepted records is wrong. The observed error rate over
+    accepted records must also satisfy ``max_risk``, because a few large groups
+    can hold most of the errors. Coverage and costs still count records.
 
     If no threshold is feasible, ``on_infeasible="raise"`` raises
     InfeasiblePolicyError with a structured report; ``"all_human"`` returns a
@@ -238,6 +266,7 @@ def fit_policy(
     if not rows or any(row.correct is None for row in rows):
         raise ValueError("labeled validation records are required")
     ranked = sorted(rows, key=lambda row: row.confidence)
+    keys = None if group_by is None else group_keys(ranked, group_by)
     total = len(ranked)
     minimum = max(1, int(min_coverage * total + 0.999999))
     ascending = [row.confidence for row in ranked]
@@ -256,7 +285,10 @@ def fit_policy(
         )
 
     errors = sum(not row.correct for row in ranked)
+    if keys is not None:
+        group_records, group_wrong = count_groups(keys, (not row.correct for row in ranked))
     best: tuple[int, float, float, float | None, float | None] | None = None
+    best_groups: tuple[int, int] | None = None
     closest: dict[str, object] | None = None
     largest_below_minimum: dict[str, object] | None = None
     # Visit the highest coverage first. At index i the accepted set is ranked[i:].
@@ -264,18 +296,27 @@ def fit_policy(
     for i, row in enumerate(ranked):
         if i:
             errors -= int(not ranked[i - 1].correct)
+            if keys is not None:
+                _drop(group_records, keys[i - 1])
+                if not ranked[i - 1].correct:
+                    _drop(group_wrong, keys[i - 1])
             if ranked[i - 1].confidence == row.confidence:
                 continue
         kept = total - i
         risk = errors / kept
+        units, unit_errors = kept, errors
+        if keys is not None:
+            units, unit_errors = len(group_records), len(group_wrong)
         criterion = None
         if max_risk is not None:
             criterion = (
-                clopper_pearson_upper(errors, kept, confidence_level)
+                clopper_pearson_upper(unit_errors, units, confidence_level)
                 if risk_method == "clopper_pearson"
-                else risk
+                else unit_errors / units
             )
         risk_ok = criterion is None or criterion <= max_risk
+        if keys is not None and max_risk is not None:
+            risk_ok = risk_ok and risk <= max_risk
         point = {
             "accepted": kept,
             "coverage": kept / total,
@@ -283,6 +324,8 @@ def fit_policy(
             "observed_risk": risk,
             "risk_criterion": criterion,
         }
+        if keys is not None:
+            point.update(accepted_groups=units, group_errors=unit_errors)
         if kept < minimum:
             if risk_ok and criterion is not None and largest_below_minimum is None:
                 largest_below_minimum = point
@@ -293,16 +336,21 @@ def fit_policy(
             continue
         if costs is None:
             best = kept, row.confidence, risk, criterion, None
+            best_groups = units, unit_errors
             break
         cost = cost_at(kept, errors, row.confidence)
         # Keep the higher coverage when two costs tie.
         if best is None or cost < best[4]:
             best = kept, row.confidence, risk, criterion, cost
+            best_groups = units, unit_errors
 
     all_human_cost = None if costs is None else costs.human_review
     shared = {
         "label_version": label_version,
-        "schema_version": "1.4" if label_version is not None else "1.3",
+        "schema_version": (
+            "1.5" if group_by is not None else "1.4" if label_version is not None else "1.3"
+        ),
+        "group_by": group_by,
         "reference_histogram": confidence_histogram(
             (row.confidence for row in rows), bins=histogram_bins
         ),
@@ -360,6 +408,9 @@ def fit_policy(
                 "route every record to human review with on_infeasible='all_human'",
             ],
         }
+        if keys is not None:
+            report["group_by"] = group_by
+            report["validation_groups"] = len(set(keys))
         if on_infeasible == "raise":
             message = (
                 "every feasible threshold costs more than routing all records to human "
@@ -391,6 +442,8 @@ def fit_policy(
         risk_upper_bound=criterion if risk_method == "clopper_pearson" else None,
         objective="max_coverage" if costs is None else "min_cost",
         validation_expected_cost=None if cost is None else cost / total,
+        validation_accepted_groups=None if keys is None else best_groups[0],
+        validation_group_errors=None if keys is None else best_groups[1],
         **shared,
     )
 
