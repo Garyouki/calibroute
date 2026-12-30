@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.12.0 - 2026-12-30
 
 - Add `--group-by COLUMN` to `fit` and `validate`, and `group_by` to `fit_policy` and
   `validate_policy`. Risk bounds then count groups of related records, such as frames of

@@ -225,6 +225,9 @@ deployment distribution. See [design principles](https://github.com/Garyouki/cal
 
 ## Version compatibility
 
+Release **0.12.0** adds `--group-by` to `fit` and `validate`. Calls without it are
+unchanged. Versions 0.11.0 and earlier ignore the group column in a saved policy.
+
 Release **0.11.0** adds `fit-stopping` and `check-stopping` for tool-using agents. Existing
 commands and saved policies are unchanged.
 
@@ -264,9 +267,9 @@ the PyPI package. Upgrade with `python -m pip install --upgrade calibroute-ai`.
 | Financial NER sentence case study | Compatible; obtain script/data from GitHub | Compatible; obtain script/data from GitHub |
 | ShiftGuard case study | Not compatible | Compatible; obtain script/data from GitHub |
 
-For reproducible installation, use `python -m pip install calibroute-ai==0.11.0`.
+For reproducible installation, use `python -m pip install calibroute-ai==0.12.0`.
 Example scripts and data are available in the repository; installing the wheel
-does not install the example folders. Check out tag `v0.11.0` for examples matching
+does not install the example folders. Check out tag `v0.12.0` for examples matching
 this release; GitHub `main` may receive further development changes.
 
 To check the active environment, run `python -m calibroute.cli --help` and
